@@ -47,19 +47,6 @@ spec:
       - dataVolume:
           name: {{ .Release.Name }}-system-disk
         name: system-disk
-      {{- if .Values.cloudinit.enable }}
-      - name: cloudinitdisk
-        cloudInitNoCloud:
-          networkData: |
-            version: 1
-            config:
-            - type: physical
-              name: {{ .Values.network.default.interface }} 
-              subnets:
-              - type: static
-                address: {{ .Values.network.default.ipv4 }}/{{ .Values.network.default.prefix }}
-                gateway: {{ .Values.network.default.gateway }}
-      {{- end }}
       {{- range $i, $v := .Values.disk.extends }}
       - dataVolume:
           name: {{ $.Release.Name }}-extend-disk{{ $i }}

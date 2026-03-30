@@ -1,7 +1,7 @@
 osTemplate: registry.cn-hangzhou.aliyuncs.com/amanises/vm-centos7:2009-amd64-minimized
 
 disk:
-  system: 
+  system:
     volumeMode: Filesystem
     storageClass: longhorn
     size: 100Gi
@@ -16,13 +16,10 @@ disk:
 
 compute:
   cpu: 4
-  memory: 8G
+  memory: 8Gi
 
 network:
   switch: default
   default:
     network: default/ovn
     ipv4: 192.168.200.100
-
-cloudinit:
-  enable: false
