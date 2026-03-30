@@ -1,0 +1,19 @@
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: {{ .Release.Name }}-system-disk
+  annotations:
+    cdi.kubevirt.io/storage.usePopulator: "false"
+spec:
+  pvc:
+    volumeMode: {{ .Values.disk.system.volumeMode }}
+    accessModes:
+    - ReadWriteOnce
+    storageClassName: {{ .Values.disk.system.storageClass }}
+    resources:
+      requests:
+        storage: {{ .Values.disk.system.size }}
+  source:
+    registry:
+      url: docker://{{ .Values.osTemplate }}
+      pullMethod: node

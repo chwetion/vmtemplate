@@ -1,0 +1,67 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  running: true
+  template:
+    metadata:
+      annotations:
+        ovn.default.ovn.kubernetes.io/logical_switch: {{ .Values.network.switch }}
+        ovn.default.ovn.kubernetes.io/ip_address: {{ .Values.network.default.ipv4 }}
+    spec:
+      dnsConfig:
+        nameservers:
+        - 114.114.114.114
+      dnsPolicy: None
+      domain:
+        cpu:
+          cores: {{ .Values.compute.cpu }}
+        devices:
+          interfaces:
+          - name: ovn
+            bridge: {}
+          disks:
+          - disk:
+              bus: virtio
+            name: system-disk
+          {{- range $i, $v := .Values.disk.extends }}
+          - disk:
+              bus: virtio
+            name: disk{{ $i }}
+          {{- end }}
+          {{- if .Values.cloudinit.enable }}
+          - disk:
+              bus: virtio
+            name: cloudinitdisk
+          {{- end }}
+        resources:
+          requests:
+            memory: {{ .Values.compute.memory }}
+      networks:
+      - name: ovn
+        multus:
+          default: true
+          networkName: {{ .Values.network.default.network }}
+      volumes:
+      - dataVolume:
+          name: {{ .Release.Name }}-system-disk
+        name: system-disk
+      {{- if .Values.cloudinit.enable }}
+      - name: cloudinitdisk
+        cloudInitNoCloud:
+          networkData: |
+            version: 1
+            config:
+            - type: physical
+              name: {{ .Values.network.default.interface }} 
+              subnets:
+              - type: static
+                address: {{ .Values.network.default.ipv4 }}/{{ .Values.network.default.prefix }}
+                gateway: {{ .Values.network.default.gateway }}
+      {{- end }}
+      {{- range $i, $v := .Values.disk.extends }}
+      - dataVolume:
+          name: {{ $.Release.Name }}-extend-disk{{ $i }}
+        name: disk{{ $i }}
+      {{- end }}

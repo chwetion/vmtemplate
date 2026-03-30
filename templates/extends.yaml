@@ -1,0 +1,20 @@
+{{- range $i, $v := .Values.disk.extends }}
+---
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: {{ $.Release.Name }}-extend-disk{{ $i }}
+  annotations:
+    cdi.kubevirt.io/storage.usePopulator: "false"
+spec:
+  pvc:
+    volumeMode: {{ $v.volumeMode }}
+    accessModes:
+    - ReadWriteOnce
+    storageClassName: {{ $v.storageClass }}
+    resources:
+      requests:
+        storage: {{ $v.size }}
+  source:
+    blank: {}
+{{- end }}
