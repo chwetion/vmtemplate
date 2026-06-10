@@ -30,11 +30,6 @@ spec:
               bus: virtio
             name: disk{{ $i }}
           {{- end }}
-          {{- if .Values.cloudinit.enable }}
-          - disk:
-              bus: virtio
-            name: cloudinitdisk
-          {{- end }}
         resources:
           requests:
             memory: {{ .Values.compute.memory }}
